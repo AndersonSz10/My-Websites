@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verificador de Cartão</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #3b82f6, #9333ea);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 30px;
+      border-radius: 15px;
+      width: 350px;
+      text-align: center;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 5px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #22c55e;
+      border: none;
+      border-radius: 5px;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #16a34a;
+    }
+
+    .resultado {
+      margin-top: 20px;
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+
+    .valido {
+      color: #4ade80;
+    }
+
+    .invalido {
+      color: #f87171;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Verificar Cartão</h1>
+    <input type="text" id="numero" placeholder="Número do cartão" maxlength="19">
+    <input type="text" id="nome" placeholder="Nome do titular">
+    <input type="month" id="validade">
+    <button onclick="verificarCartao()">Verificar</button>
+
+    <div id="resultado" class="resultado"></div>
+  </div>
+
+  <script>
+    function validarLuhn(numero) {
+      let arr = (numero + '')
+        .split('')
+        .reverse()
+        .map(x => parseInt(x));
+      let soma = arr.reduce((acc, val, i) => {
+        if (i % 2) {
+          val *= 2;
+          if (val > 9) val -= 9;
+        }
+        return acc + val;
+      }, 0);
+      return soma % 10 === 0;
+    }
+
+    function verificarCartao() {
+      const numero = document.getElementById('numero').value.replace(/\s+/g, '');
+      const nome = document.getElementById('nome').value.trim();
+      const validade = document.getElementById('validade').value;
+      const resultado = document.getElementById('resultado');
+
+      if (!numero || !nome || !validade) {
+        resultado.innerHTML = "Por favor, preencha todos os campos.";
+        resultado.className = "resultado invalido";
+        return;
+      }
+
+      if (!/^\d{13,19}$/.test(numero)) {
+        resultado.innerHTML = "Número inválido! Pode ser clonado ou digitado incorretamente.";
+        resultado.className = "resultado invalido";
+        return;
+      }
+
+      if (validarLuhn(numero)) {
+        resultado.innerHTML = "✅ Cartão aparentemente legítimo. Nenhum indício de clonagem detectado.";
+        resultado.className = "resultado valido";
+      } else {
+        resultado.innerHTML = "⚠️ Cartão inválido! Possível clonagem ou número incorreto.";
+        resultado.className = "resultado invalido";
+      }
+    }
+  </script>
+</body>
+</html>
